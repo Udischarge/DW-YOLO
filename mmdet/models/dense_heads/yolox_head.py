@@ -163,6 +163,7 @@ class YOLOXHead(BaseDenseHead):
         stacked_convs = []
         for i in range(self.stacked_convs):
             chn = self.in_channels if i == 0 else self.feat_channels
+            # ! (yyh):若使用dcn，仅在最后一层使用
             if self.dcn_on_last_conv and i == self.stacked_convs - 1:
                 conv_cfg = dict(type='DCNv2')
             else:

@@ -44,6 +44,7 @@ model = dict(
         in_channels=128,                       # 每个输入特征图的输入通道，这与 neck 的输出通道一致
         feat_channels=128,                     # head 卷积层的特征通道
         stacked_convs=2,
+        dcn_on_last_conv=True,                 # ! DBS
         strides=(8, 16, 32),                   # 锚生成器的步幅。这与 FPN 特征步幅一致。 如果未设置 base_sizes，则当前步幅值将被视为 base_sizes
         use_depthwise=False,
         norm_cfg=dict(type='BN', momentum=0.03, eps=0.001),
@@ -56,7 +57,7 @@ model = dict(
             reduction='sum',
             loss_weight=1.0),                  # 分类分支的损失权重
         loss_bbox=dict(                        # 回归分支的损失函数配置
-            type='CIoULoss',
+            type='CIoULoss',                   # ! W-CIoU
             #type='IoULoss',
             #mode='square',
             #eps=1e-16,
@@ -186,7 +187,7 @@ train_dataloader = dict(                                                 # 训�
     pin_memory=True,
     persistent_workers=True,                    # 如果设置为 True，dataloader 在迭代完一轮之后不会关闭数据读取的子进程，可以加速训练
     #sampler=dict(type='DefaultSampler', shuffle=True),                   # 默认的采样器，同时支持分布式和非分布式训练，shuffle随机打乱每个轮次训练数据的顺序
-    sampler=dict(type='ClassAwareSampler',num_sample_class=11),
+    sampler=dict(type='ClassAwareSampler',num_sample_class=11),           # ! ClassAwareSampler
     #batch_sampler=dict(type='AspectRatioBatchSampler'),
     #ClassAwareSampler=dict(type='ClassAwareSampler'),
     #class_aware_sampler=dict(num_sample_class=1),
@@ -219,7 +220,7 @@ val_evaluator = dict(                                                   # 验证
 test_evaluator = val_evaluator                                          # 测试过程使用的评测器
 
 # training settings
-max_epochs = 70
+max_epochs = 110
 num_last_epochs = 15
 interval = 10
 
